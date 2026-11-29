@@ -70,6 +70,7 @@ function renderThoughtPhotos() {
     figure.appendChild(openButton);
 
     if (!logTextarea.disabled) {
+      // 수정 모드에서만 사진 삭제 버튼 표시
       const removeButton = document.createElement("button");
       removeButton.type = "button";
       removeButton.className = "thought-photo-remove";
@@ -86,6 +87,7 @@ function renderThoughtPhotos() {
   });
 }
 
+// 닫기 버튼 또는 배경 클릭으로 사진 뷰어 종료
 closePhotoViewer.addEventListener("click", () => photoViewer.close());
 photoViewer.addEventListener("click", (event) => {
   if (event.target === photoViewer) photoViewer.close();
@@ -98,11 +100,13 @@ function compressPhoto(file) {
     const image = new Image();
     image.onload = () => {
       const maxSize = 1200;
+      // 긴 변이 1200px을 넘지 않도록 비율 유지
       const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const context = canvas.getContext("2d");
+      // 투명 배경은 흰색으로 채운 뒤 JPEG로 변환
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -124,6 +128,7 @@ photoInput.addEventListener("change", async () => {
   if (selectedFiles.length === 0) return;
 
   const availableSlots = 5 - thoughtPhotos.length;
+  // 남은 칸이 없으면 파일 처리를 시작하지 않음
   if (availableSlots <= 0) {
     photoError.textContent = "사진은 최대 5장까지 추가할 수 있어요.";
     photoError.hidden = false;
@@ -131,6 +136,7 @@ photoInput.addEventListener("change", async () => {
   }
 
   const filesToAdd = selectedFiles.slice(0, availableSlots);
+  // 최대 장수를 넘긴 경우 추가 가능한 파일만 선택
   if (selectedFiles.length > availableSlots) {
     photoError.textContent = "사진은 최대 5장까지 추가할 수 있어요. 가능한 사진만 추가합니다.";
     photoError.hidden = false;
@@ -140,6 +146,7 @@ photoInput.addEventListener("change", async () => {
 
   photoInput.disabled = true;
   logButton.disabled = true;
+  // 압축 중 중복 입력을 막고 완료 후 버튼을 다시 활성화
   try {
     for (const file of filesToAdd) {
       if (!file.type.startsWith("image/")) continue;
@@ -198,6 +205,7 @@ function completeBucketList() {
   const invalidFields = fields.filter(({ field, error }) => !validateField(field, error));
 
   if (invalidFields.length > 0) {
+    // 비어 있는 항목을 수정 모드로 열고 첫 입력란에 포커스
     invalidFields.forEach(({ button, field, property }) => {
       if (field.disabled) setEditing(button, field, property);
     });
@@ -212,6 +220,7 @@ function completeBucketList() {
   bucketList.completed = true;
   bucketList.completedAt = bucketList.completedAt || getLocalDateString();
   bucketLists[index] = bucketList;
+  // 완료 상태를 저장한 뒤 목록 화면으로 이동
   localStorage.setItem("bucketLists", JSON.stringify(bucketLists));
   window.location.href = "main.html";
 }
@@ -219,6 +228,7 @@ function completeBucketList() {
 function connectEditSave(button, field, property, error, onSaved = null) {
   // 입력란 공통 수정·저장 처리
   field.addEventListener("input", () => {
+    // 입력이 바뀌면 오류 표시를 즉시 갱신
     if (!error.hidden) validateField(field, error);
   });
 
@@ -240,7 +250,9 @@ function connectEditSave(button, field, property, error, onSaved = null) {
       return;
     }
 
+    // 변경값 저장 후 입력란과 버튼을 보기 모드로 전환
     bucketList[property] = field.value.trim();
+    // 소감 저장 시 사진 목록도 함께 반영
     if (property === "thoughts") bucketList.thoughtPhotos = [...thoughtPhotos];
     bucketLists[index] = bucketList;
     localStorage.setItem("bucketLists", JSON.stringify(bucketLists));
