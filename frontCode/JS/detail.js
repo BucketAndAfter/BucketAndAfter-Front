@@ -1,5 +1,6 @@
 import { formatAchievementDate } from "./date-utils.js";
 
+// 상세 화면 입력 요소와 버튼
 const titleField = document.getElementById("titleField");
 const detailTextarea = document.getElementById("detail");
 const logTextarea = document.getElementById("log");
@@ -16,6 +17,7 @@ const photoViewerImage = document.getElementById("photoViewerImage");
 const closePhotoViewer = document.getElementById("closePhotoViewer");
 let thoughtPhotos = [];
 
+// URL의 항목 번호로 상세 데이터 조회
 const params = new URLSearchParams(window.location.search);
 const indexText = params.get("index");
 const index = Number(indexText);
@@ -25,6 +27,7 @@ const detailTitle = document.getElementById("detailTitle");
 const deleteBtn = document.getElementById("deleteButton");
 
 function getLocalDateString() {
+  // 현지 시간 기준 YYYY-MM-DD 날짜
   const today = new Date();
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -33,6 +36,7 @@ function getLocalDateString() {
 }
 
 function validateField(field, error) {
+  // 빈 입력값 검증 및 오류 표시
   const isValid = field.value.trim() !== "";
   error.hidden = isValid;
   field.classList.toggle("input-error", !isValid);
@@ -41,6 +45,7 @@ function validateField(field, error) {
 }
 
 function renderThoughtPhotos() {
+  // 사진 갤러리 렌더링 및 보기·삭제 연결
   photoGallery.replaceChildren();
   photoControls.hidden = logTextarea.disabled;
 
@@ -87,6 +92,7 @@ photoViewer.addEventListener("click", (event) => {
 });
 
 function compressPhoto(file) {
+  // 사진 압축 및 JPEG 데이터 URL 변환
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const image = new Image();
@@ -112,6 +118,7 @@ function compressPhoto(file) {
 }
 
 photoInput.addEventListener("change", async () => {
+  // 사진 최대 5장 압축 및 추가
   const selectedFiles = Array.from(photoInput.files || []);
   photoInput.value = "";
   if (selectedFiles.length === 0) return;
@@ -150,6 +157,7 @@ photoInput.addEventListener("change", async () => {
 });
 
 function setEditing(button, field, property) {
+  // 입력란 수정 모드 전환
   field.disabled = false;
   button.textContent = property === "thoughts" && bucketList.completed !== true
     ? "달성 완료 및 저장"
@@ -159,6 +167,7 @@ function setEditing(button, field, property) {
 }
 
 if (bucketList) {
+  // 저장 데이터 표시 및 달성 날짜 처리
   document.title = bucketList.title || "버킷리스트 상세";
   detailTitle.textContent = bucketList.title || "제목 없음";
   titleField.value = bucketList.title || "";
@@ -178,6 +187,7 @@ if (bucketList) {
 }
 
 function completeBucketList() {
+  // 필수 입력 검증 및 달성 완료 저장
   if (!bucketList) return;
 
   const fields = [
@@ -207,6 +217,7 @@ function completeBucketList() {
 }
 
 function connectEditSave(button, field, property, error, onSaved = null) {
+  // 입력란 공통 수정·저장 처리
   field.addEventListener("input", () => {
     if (!error.hidden) validateField(field, error);
   });
@@ -245,6 +256,7 @@ function connectEditSave(button, field, property, error, onSaved = null) {
   });
 }
 
+// 제목·상세 내용·소감 수정 및 저장 연결
 connectEditSave(
   titleButton,
   titleField,
@@ -259,6 +271,7 @@ connectEditSave(detailButton, detailTextarea, "info", document.getElementById("d
 connectEditSave(logButton, logTextarea, "thoughts", document.getElementById("logError"));
 
 deleteBtn.addEventListener("click", () => {
+  // 삭제 확인 후 목록에서 제거
   if (!bucketList) return;
   const confirmed = window.confirm("이 버킷리스트를 삭제할까요? 삭제한 항목은 복구할 수 없습니다.");
   if (!confirmed) return;
